@@ -2,9 +2,9 @@
 
 Ship a DeepSeek Harness setup from one machine to another — packaged as an agent skill.
 
-`dsh-customizer` installs one skill, `/dsh-customizer`, that teaches the agent three routes:
-pack a working DSH into a portable bundle, deploy someone else's bundle, or design a new one
-from scratch.
+`dsh-customizer` installs one skill, `/dsh-customizer`, that teaches the agent four routes:
+pack a working DSH into a portable bundle, deploy someone else's bundle, **add to a DSH you are
+already using without disturbing what works**, or design a new one from scratch.
 
 ## Install
 
@@ -15,18 +15,28 @@ dsh plugin --profile <profile> add dsh-customizer
 Restart DSH. The skill lands in `~/.agents/skills/dsh-customizer`, which DSH already scans.
 Invoke it with `/dsh-customizer`, or just describe the task and let it route.
 
-## Three routes, one question
+## Four routes, two questions
 
-The skill asks exactly one thing: **do you have a bundle?**
+The skill asks **do you have a bundle?** and, if you do, **deploy the whole thing or just add to it?**
 
 | Route | Use when | Produces |
 | --- | --- | --- |
 | [pack](skills/dsh-customizer/pack.md) | you want to hand your setup to someone | a bundle: manifest, lock, procedure, verify, failure notes, redaction |
-| [deploy](skills/dsh-customizer/deploy.md) | someone handed you a bundle | a working profile plus a human-readable receipt |
+| [deploy](skills/dsh-customizer/deploy.md) | someone handed you a bundle, or you are configuring a machine from nothing | a working profile plus a human-readable receipt |
+| [extend](skills/dsh-customizer/extend.md) | **you have a DSH in use and only want new features** | a copy of your profile with the additions, everything you had still there |
 | [design](skills/dsh-customizer/design.md) | you are starting from nothing | a chosen plan, after requirement work |
 
 `deploy` is the execution core: preflight → isolate → install in tiers → verify → receipt.
-`pack` and `design` reuse it instead of writing their own install loop.
+`extend` reuses its preflight and version policy, but **copies your current profile instead of
+starting empty**, installs only what is missing, refuses to overwrite existing config by default,
+and adds a fifth verification check: that every plugin you had is still there.
+`pack` and `design` reuse the core instead of writing their own install loop.
+
+Add-only is deliberately mechanical, not a promise. `isolate.mjs --from` copies the profile and
+hash-checks the copy; `install.mjs --add-only` skips anything already declared and reports what it
+preserved; `merge-config.mjs` recognises an existing config entry in three YAML spellings and keeps
+the original value; `verify.mjs` compares against the baseline it recorded and fails loudly if a
+plugin that used to be there is gone.
 
 ## The bundle format
 

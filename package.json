@@ -1,6 +1,6 @@
 {
   "name": "dsh-customizer",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "description": "Package, deploy and design DeepSeek Harness configurations, and install the bundled dsh-customizer agent skill.",
   "type": "module",
   "main": "lib/index.js",

@@ -135,6 +135,34 @@ if (guard) {
   checks.originalProfileUntouched = { state: changed.length ? 'fail' : 'pass', changed };
 }
 
+/* ── 5 增量：原有插件一个都不能少 ──
+ * 基线取自 isolate.mjs --from 记下的 basedOn 依赖清单。
+ * 只查"少了什么"：原有版本被升级不算破坏（那是显式决定的），
+ * 但原有包消失一定意味着功能丢了，必须报 fail。
+ */
+const basedOn = state.basedOn || null;
+if (basedOn) {
+  const missing = (basedOn.packages || []).filter(n => !deps.includes(n));
+  const unmounted = (basedOn.packages || []).filter(n => basedOn.mounted?.includes(n) && !mounted.includes(n));
+  checks.originalPluginsKept = {
+    state: missing.length || unmounted.length ? 'fail' : 'pass',
+    baseline: basedOn.profile,
+    baselineCount: (basedOn.packages || []).length,
+    nowCount: deps.length,
+    missingFromDeps: missing,
+    becameUnmounted: unmounted,
+    added: deps.filter(n => !(basedOn.packages || []).includes(n)),
+    note: missing.length || unmounted.length
+      ? '原有插件有缺失，这就是"原有功能被改动"的证据'
+      : '原有插件全部在位',
+  };
+} else {
+  checks.originalPluginsKept = {
+    state: 'unavailable',
+    note: '不是增量部署（没有 isolate.mjs --from 的基线），无法判断原有功能是否完整',
+  };
+}
+
 const automated = [checks.plugins.state, checks.logs.state];
 const failed = automated.filter(s => s === 'fail');
 const unknown = automated.filter(s => s === 'unavailable');
