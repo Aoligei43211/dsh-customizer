@@ -111,6 +111,22 @@ export function makeZip(fromDir, outFile, exclude = []) {
   return { outFile, files: files.length, bytes: fs.statSync(outFile).size };
 }
 
+/**
+ * 默认文件名按包内容起：`<name>-<version>.zip`，落在目录的同级。
+ * 没有 bundle.json（不是配置包）就退回目录名。--out 始终优先。
+ */
+function defaultOutName(dir) {
+  try {
+    const raw = fs.readFileSync(path.join(dir, 'bundle.json'), 'utf8').replace(/^\uFEFF/, '');
+    const b = JSON.parse(raw);
+    const clean = s => String(s || '').trim().replace(/[^\w.+-]+/g, '-').replace(/^-+|-+$/g, '');
+    const name = clean(b.name);
+    const ver = clean(b.version);
+    if (name) return path.join(path.dirname(dir), `${name}${ver ? `-${ver}` : ''}.zip`);
+  } catch { /* 不是配置包 */ }
+  return `${dir}.zip`;
+}
+
 if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || process.argv[1]?.endsWith('dsh-pack.mjs')) {
   const args = parseArgs();
   if (!args.from) {
@@ -119,8 +135,9 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || proc
   }
   const from = path.resolve(String(args.from));
   if (!fs.existsSync(from)) { console.error(`目录不存在：${from}`); process.exit(1); }
-  const out = args.out ? path.resolve(String(args.out)) : `${from}.zip`;
+  const out = args.out ? path.resolve(String(args.out)) : defaultOutName(from);
   const exclude = args.exclude ? String(args.exclude).split(',').map(s => s.trim()) : [];
+  console.error(`[pack] 输出：${out}`);
   const result = makeZip(from, out, exclude);
   console.log(JSON.stringify(result, null, 2));
 }
