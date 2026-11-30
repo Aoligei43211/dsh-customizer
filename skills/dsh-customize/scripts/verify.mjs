@@ -1,64 +1,155 @@
 #!/usr/bin/env node
+/**
+ * verify — 四项证据。**只有 pass 才算过，unavailable 不算。**
+ *
+ * 1 插件：读 dependencies（下载了）与 dsh.profile.bundles（挂载了），并比对版本
+ * 2 界面：人工
+ * 3 功能：人工
+ * 4 日志：三态
+ */
 import fs from 'node:fs';
 import path from 'node:path';
-import { DSH_HOME, PROFILES, parseArgs, readJSON, loadState, out, die } from './lib.mjs';
+import {
+  DSH_HOME, PROFILES, SKILLS_DIR, parseArgs, readJSON, loadState, out, die,
+  checkBundleFiles, compareVersions, snapshotSkills, sha256File,
+} from './lib.mjs';
 
 const args = parseArgs();
 const bundleDir = path.resolve(args.bundle || '.');
-const bundle = readJSON(path.join(bundleDir, 'bundle.json'));
-if (!bundle) die(`找不到 ${path.join(bundleDir, 'bundle.json')}`);
-const lock = readJSON(path.join(bundleDir, 'plugins.lock.json'), { entries: [] });
 const profile = args.profile ? String(args.profile) : null;
 if (!profile) die('用法：verify.mjs --bundle <dir> --profile <name>');
 
+const files = checkBundleFiles(bundleDir);
+if (!files.ok) die(`包不完整，缺少：${files.missing.join(', ')}`, 2);
+
+const lock = readJSON(path.join(bundleDir, 'plugins.lock.json'));
 const profileDir = path.join(PROFILES, profile);
 if (!fs.existsSync(profileDir)) die(`profile 不存在：${profileDir}`);
 
-const pkg = readJSON(path.join(profileDir, 'package.json'), { dependencies: {} });
-const installed = Object.keys(pkg.dependencies || {});
-const expected = (lock.entries || []).map(e => e.name);
+const pkg = readJSON(path.join(profileDir, 'package.json'), {});
+const deps = Object.keys(pkg.dependencies || {});
+const mounted = pkg?.dsh?.profile?.bundles || [];
 
-const missing = expected.filter(n => !installed.includes(n));
-const pluginsPass = missing.length === 0;
+const checks = {};
 
-const today = new Date();
-const stamp = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-const logDir = path.join(DSH_HOME, 'logs');
-const state = loadState(bundleDir);
-const since = state.startedAt ? Date.parse(state.startedAt) : 0;
+/* ── 1 插件：下载 / 挂载 / 版本，三件事分开查 ── */
+const expected = lock.entries || [];
+const notDownloaded = expected.filter(e => !deps.includes(e.name)).map(e => e.name);
+const notMounted = expected.filter(e => !mounted.includes(e.name)).map(e => e.name);
+/** 真正装上的版本，来自 node_modules，而不是 package.json 里的范围写法。 */
+function installedVersion(name) {
+  try {
+    const p = path.join(PROFILES, profile, 'node_modules', name, 'package.json');
+    return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')).version || null;
+  } catch { return null; }
+}
 
+const versionBad = [];
+const unverified = [];
+for (const e of expected) {
+  const spec = pkg.dependencies?.[e.name];
+  if (!spec) { if (!notDownloaded.includes(e.name)) notDownloaded.push(e.name); continue; }
+
+  const got = installedVersion(e.name);
+  if (!got) { if (!notDownloaded.includes(e.name)) notDownloaded.push(e.name); continue; }
+
+  if (!e.version) { unverified.push({ name: e.name, reason: 'lock 没写版本' }); continue; }
+
+  if (got !== e.version) versionBad.push({ name: e.name, want: e.version, got });
+}
+
+checks.plugins = {
+  state: (notDownloaded.length || notMounted.length || versionBad.length) ? 'fail' : 'pass',
+  expected: expected.length,
+  notDownloaded,
+  notMounted,
+  versionBad,
+  unverified,
+};
+
+/* ── 2/3 人工项 ── */
+checks.ui = { state: 'manual', note: '包已挂载 ≠ 界面已渲染。看约定要出现的面板/入口在不在' };
+checks.function = { state: 'manual', note: '抽一个核心功能实跑一次' };
+
+/* ── 4 日志：三态。没有基线就说不确定，不当作干净 ── */
+const state = loadState(bundleDir, profile);
+const since = state.startedAt ? Date.parse(state.startedAt) : null;
+let logState = 'unavailable';
+let logDetail = null;
 let errorCount = 0;
 const samples = [];
 try {
-  const files = fs.readdirSync(logDir).filter(f => f.startsWith(`desktop-next-${stamp}`) && f.endsWith('.jsonl'));
-  for (const f of files) {
-    const lines = fs.readFileSync(path.join(logDir, f), 'utf8').split('\n');
-    for (const line of lines) {
-      if (!line.includes('"level":"error"')) continue;
-      try {
-        const o = JSON.parse(line);
-        if (o.level === 'error' && (!since || Date.parse(o.time) >= since)) {
-          errorCount++;
-          if (samples.length < 5) samples.push({ time: o.time, source: o.source, message: String(o.message || '').slice(0, 200) });
-        }
-      } catch { /* skip malformed */ }
+  const logDir = path.join(DSH_HOME, 'logs');
+  const all = fs.readdirSync(logDir).filter(f => f.endsWith('.jsonl'));
+  if (!all.length) {
+    logDetail = `${logDir} 下没有 .jsonl 日志`;
+  } else if (!since) {
+    logDetail = '没有安装起始时间（先跑一次 preflight），无法区分历史错误与本次错误';
+  } else {
+    const newest = all
+      .map(f => ({ f, m: fs.statSync(path.join(logDir, f)).mtimeMs }))
+      .sort((a, b) => b.m - a.m)
+      .slice(0, 3);
+    for (const { f } of newest) {
+      const lines = fs.readFileSync(path.join(logDir, f), 'utf8').split('\n');
+      for (const line of lines) {
+        if (!line.includes('"level":"error"')) continue;
+        try {
+          const o = JSON.parse(line);
+          if (o.level === 'error' && Date.parse(o.time) >= since) {
+            errorCount++;
+            if (samples.length < 5) samples.push({ time: o.time, source: o.source, message: String(o.message || '').slice(0, 160) });
+          }
+        } catch { /* 跳过坏行 */ }
+      }
     }
+    logState = errorCount === 0 ? 'pass' : 'fail';
+    logDetail = `扫了最近 ${newest.length} 个日志文件，起点 ${state.startedAt}`;
   }
-} catch { /* no logs */ }
+} catch (e) {
+  logDetail = `日志目录不可读：${e.message}`;
+}
+checks.logs = { state: logState, errors: errorCount, detail: logDetail, samples };
 
-const logsPass = errorCount === 0;
+/* ── 附加：profile 外的副作用（需要基线） ── */
+const before = state.skillsBefore || null;
+const now = snapshotSkills();
+checks.externalWrites = before
+  ? {
+      state: now.filter(n => !before.includes(n)).length ? 'warn' : 'pass',
+      skillsDir: SKILLS_DIR,
+      added: now.filter(n => !before.includes(n)),
+      note: '这些目录写在 profile 之外，换 profile 不会带走',
+    }
+  : { state: 'unavailable', skillsDir: SKILLS_DIR, note: '没有 preflight 记录的前置快照' };
+
+/* ── 附加：原 profile 是否被动过 ── */
+const guard = state.rollbackPoint?.hashes;
+if (guard) {
+  const desktopDir = path.join(PROFILES, state.rollbackPoint.profile || 'desktop');
+  const nowHash = {
+    packageJson: sha256File(path.join(desktopDir, 'package.json')),
+    cordisPatch: sha256File(path.join(desktopDir, 'cordis.patch.yml')),
+  };
+  const changed = Object.keys(guard).filter(k => guard[k] && nowHash[k] && guard[k] !== nowHash[k]);
+  checks.originalProfileUntouched = { state: changed.length ? 'fail' : 'pass', changed };
+}
+
+const automated = [checks.plugins.state, checks.logs.state];
+const failed = automated.filter(s => s === 'fail');
+const unknown = automated.filter(s => s === 'unavailable');
 
 out({
   profile,
   profileDir,
-  checks: {
-    plugins: { pass: pluginsPass, expected: expected.length, installed: expected.length - missing.length, missing },
-    ui: { pass: null, note: '人工：约定的面板/入口是否都在？包已安装 ≠ 界面已渲染' },
-    function: { pass: null, note: '人工：抽一个核心功能实跑一次' },
-    logs: { pass: logsPass, errors: errorCount, samples },
-  },
-  automatedPass: pluginsPass && logsPass,
+  checks,
+  automatedVerdict: failed.length ? 'fail' : unknown.length ? 'unknown' : 'pass',
   manualPending: true,
-}, `[verify] 插件 ${pluginsPass ? 'PASS' : 'FAIL'} / 日志 ${logsPass ? 'PASS' : 'FAIL'}；界面与功能需人工确认`);
+}, failed.length
+  ? `[verify] 失败：${failed.join(', ')}`
+  : unknown.length
+    ? `[verify] 有项无法验证（${unknown.join(', ')}），不算通过`
+    : '[verify] 自动项通过；界面与功能仍需人工确认');
 
-if (!pluginsPass || !logsPass) process.exitCode = 2;
+if (failed.length) process.exit(2);
+if (unknown.length) process.exit(3);

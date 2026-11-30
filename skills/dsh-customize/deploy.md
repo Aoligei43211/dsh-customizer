@@ -2,10 +2,26 @@
 
 目标：装得上、看得见、用得了，且随时退得回去。
 
+## Phase 0 接包
+
+用户给什么就按什么处理：
+
+| 形态 | 做法 |
+|---|---|
+| `.zip` | 解压到任意目录，七个文件应在**根目录**（没有外层文件夹）；若有外层文件夹，进去一层 |
+| 目录 | 直接用 |
+| 一堆散文件 | 直接用，核对七个是否齐 |
+
+包里有 `checksum` 时先校验 zip 的 sha256 再解压。
+
+**完成标准**
+- [ ] 七个文件齐全且 JSON 能解析
+- [ ] 缺哪个就说缺哪个，不要"先装了再说"
+
 ## Phase 1 预检
 
 ```bash
-node scripts/preflight.mjs --bundle <包目录> [--runtime <本机版本>]
+node scripts/preflight.mjs --bundle <包目录> [--profile <name> --runtime <本机版本>]
 ```
 
 脚本会比对 `target.dsh`、拉取每个包的 `engines.dsh`、查磁盘与 registry，输出 `blocked[]` 和 `nextCommands[]`。判定规则见 `references/version-policy.md`。
@@ -45,9 +61,14 @@ node scripts/install.mjs --bundle <包目录> --profile <name> --tier core --app
 
 ## Phase 4 配置
 
-- 只并 `manifest.configOverrides`，**不要整文件覆盖** `cordis.patch.yml`
+- 用 `merge-config.mjs` 合并，它按 id **追加**一条，不解析也不重写整个文件；写前自动备份
 - `mode: prompt-recipient` 的项逐个问用户要值
 - 不碰凭据、沙箱模式、审批策略
+
+```bash
+node scripts/merge-config.mjs --bundle <包目录> --profile <name>          # 预演，打印将要追加的块
+node scripts/merge-config.mjs --bundle <包目录> --profile <name> --apply  # 追加并备份原文件
+```
 
 **完成标准**
 - [ ] 每个 override 有值，或用户明确留空
@@ -86,10 +107,17 @@ node scripts/list-versions.mjs
 
 判断权交给模型，**留痕义务写成格式**：任何跳过都要有 `reason`，任何偏离 lock 都要在回执里点名。不要为了「看起来成功」把失败项算作通过。
 
-## 回滚
+## 版本管理
+
+**每一次变更都落在一个新建的 `clone-*` 里**，原 profile 原样保留。这样"回到过去"就等于"换一个启动目标"，
+不需要删除任何东西。
 
 ```bash
-node scripts/rollback.mjs --to <版本名>
+node scripts/rollback.mjs                 # 看现有版本
+node scripts/rollback.mjs --to <版本名>    # 切回某个版本（其余版本原样保留）
+node scripts/rollback.mjs --archive <版本> --apply   # 收起来：移进 ~/.dsh/dsh-kit/trash/
+node scripts/rollback.mjs --restore <归档路径> --apply  # 收错了？移回来
 ```
 
-实质是把启动目标换回旧 profile，当前版本不删，留着做对照。回滚粒度是**整个 profile**，不做单插件回滚。
+归档是**可逆**的：目录只是换了位置，随时能移回 `profiles/`。真正的清空由用户在文件管理器里完成。
+回滚粒度是**整个 profile**；单插件的增减另开一次部署，各自有各自的回滚点。

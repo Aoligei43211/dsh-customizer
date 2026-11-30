@@ -1,6 +1,6 @@
 {
   "format": "dsh-plugins/v1",
-  "note": "已验证可用的插件。verifiedOn 表示在本机实测过的运行时版本；新环境使用前仍需过一遍 preflight。",
+  "note": "已验证可用的插件；version 是实测过的精确版本，source 指向具体来源（git 要带 commit）。新环境使用前仍需过 preflight。",
   "plugins": [
     {
       "name": "dsh-find-plugins",
@@ -13,9 +13,9 @@
     },
     {
       "name": "dsh-memory-evolve",
-      "version": "git",
+      "version": "0.1.0",
       "purpose": "跨会话记忆与每日日志",
-      "source": "github",
+      "source": "github:csyangwen/dsh-memory-evolve#44b6b3eb65a1d50ceba0afb2c13acdd4a8b81423",
       "verifiedOn": "0.2.1-rc.3",
       "risk": "medium",
       "note": "走 git commit 安装，网络受限时可能拉不下来"

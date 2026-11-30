@@ -1,0 +1,87 @@
+name: 报一个问题
+description: 打包 / 部署 / 设计 三条路径上的异常
+title: "[bug] <一句话概括>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        两个提醒：
+        1. **先删凭据**。截图和日志里不要出现 API Key、授权码、内网地址。
+        2. **说说你在哪一步**。同一个报错，出在"预检"和出在"安装"是两个完全不同的 bug。
+
+  - type: input
+    id: versions
+    attributes:
+      label: 版本
+      description: 插件版本 + DSH 版本 + 系统
+      placeholder: "dsh-customize 0.1.5 / DSH 0.2.2-rc.5 / Windows 11 x64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: route
+    attributes:
+      label: 走的哪条路径
+      options:
+        - 打包（pack）
+        - 部署（deploy）
+        - 设计（design）
+        - 只想装这个插件
+        - 不确定 / 路由选错了
+    validations:
+      required: true
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: 卡在哪一步
+      options:
+        - Phase 0 接包 / 解压
+        - Phase 1 预检
+        - Phase 2 隔离
+        - Phase 3 分批安装
+        - Phase 4 配置合并
+        - Phase 5 验收
+        - Phase 6 回执 / 打包
+        - 还没开始，路由就错了
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你以为会发生什么
+      placeholder: 它会先扫描再问；实际直接开始装了。
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际发生了什么
+      description: 有报错就贴原文；有回执就贴回执。**别贴密钥。**
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 怎么复现
+      description: 能复现就写步骤；不能复现就说说当时的上下文（比如刚装完某个插件）。
+      placeholder: |
+        1. 说「帮我打包我的配置」
+        2. ...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我删掉了凭据、授权码、内网地址
+          required: true
+        - label: 我看过 ISSUES.md，没找到同一个问题
+          required: false

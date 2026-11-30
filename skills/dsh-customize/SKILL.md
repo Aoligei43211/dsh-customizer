@@ -36,8 +36,9 @@ metadata:
 | `references/package-contract.md` | 什么样的包算合法包 |
 | `references/version-policy.md` | 版本不一致怎么处置 |
 | `references/path-convention.md` | 三类路径规则 |
+| `references/elicitation.md` | 轮询式需求收集（打包与设计共用） |
 | `references/failure-kb.json` | 故障库：症状 → 判定 → 处置 |
-| `scripts/*.mjs` | 预检 / 隔离 / 安装 / 验收 / 回滚 / 版本列表 |
+| `scripts/*.mjs` | 预检 / 隔离 / 安装 / 验收 / 回滚 / 版本列表 / 合并配置 / 脱敏扫描 / 打包 |
 | `data/plugins.json` | 已验证插件清单 |
 | `data/baseline.json` | 默认 profile 基线 |
 
@@ -49,6 +50,7 @@ metadata:
 2. 不覆盖现有 profile，一律新建 `clone-*`。
 3. 每次跳过必须写 `reason`。
 4. 包里的 `procedure.md` 优先于本 skill 的流程；冲突时按包走，并把偏离写进回执。
+5. **需求收集一次问完**：用一次 `ask_user_question` 把问题全问完，选项里写清代价；最后一问固定是「先列清单给你确认再打包」。规则见 `references/elicitation.md`。
 
 ## 停手问人
 
