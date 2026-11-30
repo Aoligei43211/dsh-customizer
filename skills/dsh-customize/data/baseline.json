@@ -1,0 +1,12 @@
+{
+  "format": "dsh-baseline/v1",
+  "note": "一个未定制 profile 的基础组合。打包时拿它做减法得到 delta。只列官方包；不要把你自己装的包写进来，否则 delta 永远是空的。",
+  "bundles": [
+    "@deepseek-ai/dsh-base",
+    "@deepseek-ai/dsh-web-app"
+  ],
+  "dependencies": [
+    "@deepseek-ai/dsh-base",
+    "@deepseek-ai/dsh-web-app"
+  ]
+}

@@ -1,0 +1,5 @@
+# dsh-customize bundle patch — inserts this plugin into a profile's layer stack.
+# The plugin installs its bundled agent skill on load; it mounts no UI and no tool.
+- insert:
+    - id: dsh-customize
+      name: 'dsh-customize'

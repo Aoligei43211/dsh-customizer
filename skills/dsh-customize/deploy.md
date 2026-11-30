@@ -1,0 +1,95 @@
+# 部署
+
+目标：装得上、看得见、用得了，且随时退得回去。
+
+## Phase 1 预检
+
+```bash
+node scripts/preflight.mjs --bundle <包目录> [--runtime <本机版本>]
+```
+
+脚本会比对 `target.dsh`、拉取每个包的 `engines.dsh`、查磁盘与 registry，输出 `blocked[]` 和 `nextCommands[]`。判定规则见 `references/version-policy.md`。
+
+**完成标准**
+- [ ] 版本结论已落盘（`ok` / `blocked`）
+- [ ] `blocked` 非空时**停止并报告**，不许带病往下走
+- [ ] 网络 / 磁盘 / 权限三项有明确结果
+
+## Phase 2 隔离
+
+```bash
+node scripts/isolate.mjs --name clone-<日期>-<包版本> --bundle <包目录>
+```
+
+记录原 `desktop` profile 的 `package.json`、`cordis.patch.yml` 哈希，作为「没动过」的证据。
+
+**完成标准**
+- [ ] 新 profile 名已确定且不与现有冲突
+- [ ] `desktop` 两个文件的哈希已记录
+- [ ] 回滚点写进 state
+
+## Phase 3 分批安装
+
+按 `tier` 依次：`core` → `ui` → `optional`。每批装完校验一次，失败只回退该批。
+
+```bash
+node scripts/install.mjs --bundle <包目录> --profile <name> --tier core --apply
+```
+
+单包失败的顺序：重试一次 → 降到 lock 版本 → 换 registry → 仍不行才跳过，并写 `reason`。
+
+**完成标准**
+- [ ] 三批都跑过
+- [ ] 每个包有 `name@version` + `status` + `reason`
+- [ ] 跳过的包与 state 一致
+
+## Phase 4 配置
+
+- 只并 `manifest.configOverrides`，**不要整文件覆盖** `cordis.patch.yml`
+- `mode: prompt-recipient` 的项逐个问用户要值
+- 不碰凭据、沙箱模式、审批策略
+
+**完成标准**
+- [ ] 每个 override 有值，或用户明确留空
+- [ ] 不属于本包的配置项未被改动
+
+## Phase 5 验收
+
+```bash
+node scripts/verify.mjs --bundle <包目录> --profile <name>
+```
+
+四项证据，缺一不算过：
+
+| # | 查什么 | 判定 |
+|---|---|---|
+| 1 | 插件列表 | 应装的包都在且启用（脚本可查） |
+| 2 | 界面入口 | 约定的面板/入口都在（人工看一眼） |
+| 3 | 核心功能 | 抽一个实跑通过（人工跑） |
+| 4 | 日志 | `~/.dsh/logs` 与 profile 下 `debug.log` 无 ERROR（脚本可查） |
+
+**第 1 项和第 2 项必须分开查。** 包已安装 ≠ 界面已渲染；版本线不一致最典型的表现就是前者过、后者不过，且不报错。
+
+## Phase 6 回执
+
+```bash
+node scripts/list-versions.mjs
+```
+
+生成 `install-report.md`，登记到 `~/.dsh/dsh-kit/versions.json`。
+
+**回执必须是白话**，不是 JSON：
+
+> 装了 4 个，3 个成功；`xxx` 因为需要 DSH ≥ 0.2.2 被跳过，不影响核心功能。验收 4 项过了 3 项，界面入口缺 1 个。要退回请说「回滚到 11 月 29 日那版」。
+
+## 容错
+
+判断权交给模型，**留痕义务写成格式**：任何跳过都要有 `reason`，任何偏离 lock 都要在回执里点名。不要为了「看起来成功」把失败项算作通过。
+
+## 回滚
+
+```bash
+node scripts/rollback.mjs --to <版本名>
+```
+
+实质是把启动目标换回旧 profile，当前版本不删，留着做对照。回滚粒度是**整个 profile**，不做单插件回滚。

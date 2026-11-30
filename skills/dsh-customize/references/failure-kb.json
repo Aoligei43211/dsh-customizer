@@ -1,0 +1,62 @@
+{
+  "format": "dsh-failure-kb/v1",
+  "note": "症状 → 判定 → 处置。每次真实部署后追加，不要删旧的。",
+  "entries": [
+    {
+      "id": "engines-mismatch",
+      "symptom": "install 输出 incompatible-version，带 requirements 字段",
+      "likely": "包的 engines.dsh 与本机运行时不匹配",
+      "action": "按 references/version-policy.md 处置；豁免需用户明确同意",
+      "source": "官方文档"
+    },
+    {
+      "id": "silent-skip",
+      "symptom": "启动正常，但部分功能消失，日志只出现过一次跳过提示",
+      "likely": "bundle 解析 / manifest / patch 失败被跳过，启动继续",
+      "action": "检查 state 里是否有 skipped；把 reason 补全并写进回执",
+      "source": "官方文档"
+    },
+    {
+      "id": "ui-not-rendered",
+      "symptom": "已安装插件列表里有，但界面没有对应面板",
+      "likely": "UI 插件与当前 DSH 版本的 slot 契约不匹配",
+      "action": "先按版本不一致处理；不要重装同一个版本",
+      "source": "经验"
+    },
+    {
+      "id": "cli-missing",
+      "symptom": "执行 dsh 提示 command not found / 不是内部或外部命令",
+      "likely": "桌面版未把 CLI 放到 PATH",
+      "action": "脚本降级为输出命令；让 agent 用 plugin_manager（创造模式）或找安装目录里的 CLI",
+      "source": "本机实测"
+    },
+    {
+      "id": "desktop-locked",
+      "symptom": "操作 desktop profile 报错或提示被占用",
+      "likely": "desktop 由 Electron 应用持有",
+      "action": "完全退出桌面端再操作；更好的做法是不要碰它，新建 clone-*",
+      "source": "官方文档"
+    },
+    {
+      "id": "registry-timeout",
+      "symptom": "安装卡在 resolve / fetch，最后超时",
+      "likely": "registry 不可达或太慢",
+      "action": "换 registry 或走 lock 里的精确版本；记录到 state 的 reason",
+      "source": "经验"
+    },
+    {
+      "id": "git-spec-fail",
+      "symptom": "github:xxx#commit 形式的包拉不下来",
+      "likely": "网络受限，或仓库已删除/私有",
+      "action": "找 npm 上的等价版本；找不到就在回执里点名缺这个包及影响",
+      "source": "经验"
+    },
+    {
+      "id": "config-overwrite",
+      "symptom": "装完别人的包，自己原有的设置丢了",
+      "likely": "整文件覆盖了 cordis.patch.yml，而不是按 key 合并",
+      "action": "从备份恢复；下次只并 manifest.configOverrides 列出的项",
+      "source": "经验"
+    }
+  ]
+}

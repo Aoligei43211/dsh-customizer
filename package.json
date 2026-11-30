@@ -1,0 +1,53 @@
+{
+  "name": "dsh-customize",
+  "version": "0.1.0",
+  "description": "Package, deploy and design DeepSeek Harness configurations, and install the bundled dsh-customize agent skill.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "skills",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-skill",
+    "deepseek",
+    "deepseek-harness",
+    "agent-skill",
+    "skill",
+    "harness",
+    "deployment",
+    "packaging",
+    "migration",
+    "configuration",
+    "workflow"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aoligei43211/dsh-customize.git"
+  },
+  "homepage": "https://github.com/Aoligei43211/dsh-customize#readme",
+  "bugs": {
+    "url": "https://github.com/Aoligei43211/dsh-customize/issues"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.1.5-rc.2 <0.3.0-0"
+  },
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

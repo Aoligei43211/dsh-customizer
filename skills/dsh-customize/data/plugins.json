@@ -1,0 +1,65 @@
+{
+  "format": "dsh-plugins/v1",
+  "note": "已验证可用的插件。verifiedOn 表示在本机实测过的运行时版本；新环境使用前仍需过一遍 preflight。",
+  "plugins": [
+    {
+      "name": "dsh-find-plugins",
+      "version": "0.3.0",
+      "purpose": "插件搜索（给 agent 提供 find_dsh_plugins 工具）",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "low",
+      "note": "本 skill 的搜索能力就来自它；不是内核工具"
+    },
+    {
+      "name": "dsh-memory-evolve",
+      "version": "git",
+      "purpose": "跨会话记忆与每日日志",
+      "source": "github",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "medium",
+      "note": "走 git commit 安装，网络受限时可能拉不下来"
+    },
+    {
+      "name": "dsh-obsidian",
+      "version": "0.2.6",
+      "purpose": "读写 Obsidian 仓库",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "low",
+      "note": "需要现场填 vault 路径"
+    },
+    {
+      "name": "dsh-obsidian-skills",
+      "version": "0.2.2",
+      "purpose": "Obsidian 技能组",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "low"
+    },
+    {
+      "name": "dsh-video-coursemap",
+      "version": "2.0.0",
+      "purpose": "视频转课程知识地图",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "medium"
+    },
+    {
+      "name": "dshmarket",
+      "version": "1.84.1",
+      "purpose": "插件市场界面",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "low"
+    },
+    {
+      "name": "@dougen/dsh-deepseek-usage",
+      "version": "0.22.0",
+      "purpose": "用量与费用统计",
+      "source": "npm",
+      "verifiedOn": "0.2.1-rc.3",
+      "risk": "low"
+    }
+  ]
+}
