@@ -1,19 +1,19 @@
-# dsh-customize
+# dsh-customizer
 
 Ship a DeepSeek Harness setup from one machine to another — packaged as an agent skill.
 
-`dsh-customize` installs one skill, `/dsh-customize`, that teaches the agent three routes:
+`dsh-customizer` installs one skill, `/dsh-customizer`, that teaches the agent three routes:
 pack a working DSH into a portable bundle, deploy someone else's bundle, or design a new one
 from scratch.
 
 ## Install
 
 ```bash
-dsh plugin --profile <profile> add dsh-customize
+dsh plugin --profile <profile> add dsh-customizer
 ```
 
-Restart DSH. The skill lands in `~/.agents/skills/dsh-customize`, which DSH already scans.
-Invoke it with `/dsh-customize`, or just describe the task and let it route.
+Restart DSH. The skill lands in `~/.agents/skills/dsh-customizer`, which DSH already scans.
+Invoke it with `/dsh-customizer`, or just describe the task and let it route.
 
 ## Three routes, one question
 
@@ -21,9 +21,9 @@ The skill asks exactly one thing: **do you have a bundle?**
 
 | Route | Use when | Produces |
 | --- | --- | --- |
-| [pack](skills/dsh-customize/pack.md) | you want to hand your setup to someone | a bundle: manifest, lock, procedure, verify, failure notes, redaction |
-| [deploy](skills/dsh-customize/deploy.md) | someone handed you a bundle | a working profile plus a human-readable receipt |
-| [design](skills/dsh-customize/design.md) | you are starting from nothing | a chosen plan, after requirement work |
+| [pack](skills/dsh-customizer/pack.md) | you want to hand your setup to someone | a bundle: manifest, lock, procedure, verify, failure notes, redaction |
+| [deploy](skills/dsh-customizer/deploy.md) | someone handed you a bundle | a working profile plus a human-readable receipt |
+| [design](skills/dsh-customizer/design.md) | you are starting from nothing | a chosen plan, after requirement work |
 
 `deploy` is the execution core: preflight → isolate → install in tiers → verify → receipt.
 `pack` and `design` reuse it instead of writing their own install loop.
@@ -46,7 +46,7 @@ A valid bundle is seven files. Each answers one question.
 
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `skillsDir` | `$DSH_AGENTS_HOME` or `~/.agents` | base directory; the skill goes to `<skillsDir>/skills/dsh-customize` |
+| `skillsDir` | `$DSH_AGENTS_HOME` or `~/.agents` | base directory; the skill goes to `<skillsDir>/skills/dsh-customizer` |
 | `installSkill` | `true` | set `false` to mount the plugin without writing any file |
 
 ## What the plugin does not do
@@ -59,10 +59,10 @@ runtimes instead of throwing.
 ## Uninstall
 
 ```bash
-dsh plugin --profile <profile> remove dsh-customize
+dsh plugin --profile <profile> remove dsh-customizer
 ```
 
-The skill stays on disk — `~/.agents/skills/dsh-customize` is left in place on purpose so you
+The skill stays on disk — `~/.agents/skills/dsh-customizer` is left in place on purpose so you
 can read, edit or diff it. Delete that directory yourself if you want it gone.
 
 ## Compatibility
@@ -78,17 +78,17 @@ can read, edit or diff it. Delete that directory yourself if you want it gone.
 
 把一台机器上的 DeepSeek Harness 配置，搬到另一台机器 —— 以 agent skill 的形式分发。
 
-`dsh-customize` 只装一个技能 `/dsh-customize`，教会 agent 三条路线：把能用的 DSH 打包成可交付的
+`dsh-customizer` 只装一个技能 `/dsh-customizer`，教会 agent 三条路线：把能用的 DSH 打包成可交付的
 配置包、部署别人发来的包、或者从零设计一套。
 
 ## 安装
 
 ```bash
-dsh plugin --profile <profile> add dsh-customize
+dsh plugin --profile <profile> add dsh-customizer
 ```
 
-重启 DSH。技能会落在 `~/.agents/skills/dsh-customize`，这个目录 DSH 本来就会扫描。
-用 `/dsh-customize` 调用，或者直接描述任务让它自己路由。
+重启 DSH。技能会落在 `~/.agents/skills/dsh-customizer`，这个目录 DSH 本来就会扫描。
+用 `/dsh-customizer` 调用，或者直接描述任务让它自己路由。
 
 ## 三条路线，一个问题
 
@@ -96,9 +96,9 @@ dsh plugin --profile <profile> add dsh-customize
 
 | 路线 | 什么时候用 | 产出 |
 | --- | --- | --- |
-| [pack](skills/dsh-customize/pack.md) | 想把本机配置交给别人 | 配置包：清单、锁、步骤、验收、避坑、脱敏记录 |
-| [deploy](skills/dsh-customize/deploy.md) | 别人给了你一个包 | 可用的 profile，外加一份人话回执 |
-| [design](skills/dsh-customize/design.md) | 从零开始 | 一份选定方案，经过需求挖掘与复述确认 |
+| [pack](skills/dsh-customizer/pack.md) | 想把本机配置交给别人 | 配置包：清单、锁、步骤、验收、避坑、脱敏记录 |
+| [deploy](skills/dsh-customizer/deploy.md) | 别人给了你一个包 | 可用的 profile，外加一份人话回执 |
+| [design](skills/dsh-customizer/design.md) | 从零开始 | 一份选定方案，经过需求挖掘与复述确认 |
 
 `deploy` 是执行内核：预检 → 隔离 → 分批安装 → 验收 → 回执。
 `pack` 和 `design` 复用它，不另写一套安装流程。
@@ -121,7 +121,7 @@ dsh plugin --profile <profile> add dsh-customize
 
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `skillsDir` | `$DSH_AGENTS_HOME` 或 `~/.agents` | 根目录；技能落在 `<skillsDir>/skills/dsh-customize` |
+| `skillsDir` | `$DSH_AGENTS_HOME` 或 `~/.agents` | 根目录；技能落在 `<skillsDir>/skills/dsh-customizer` |
 | `installSkill` | `true` | 设为 `false` 只挂载插件、不写任何文件 |
 
 ## 插件不做什么
@@ -133,10 +133,10 @@ dsh plugin --profile <profile> add dsh-customize
 ## 卸载
 
 ```bash
-dsh plugin --profile <profile> remove dsh-customize
+dsh plugin --profile <profile> remove dsh-customizer
 ```
 
-技能会留在磁盘上 —— `~/.agents/skills/dsh-customize` 是刻意不删的，方便你读、改、diff。
+技能会留在磁盘上 —— `~/.agents/skills/dsh-customizer` 是刻意不删的，方便你读、改、diff。
 想清理就自己删掉那个目录。
 
 ## 兼容性

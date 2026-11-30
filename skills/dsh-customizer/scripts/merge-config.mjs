@@ -40,7 +40,7 @@ if (problems.length) die(`配置项不合法：${problems.join('；')}`, 2);
 
 const block = [
   '',
-  `# --- dsh-customize 合并于 ${new Date().toISOString()} ---`,
+  `# --- dsh-customizer 合并于 ${new Date().toISOString()} ---`,
   ...lines,
   '',
 ].join('\n');

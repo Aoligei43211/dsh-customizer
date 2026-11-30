@@ -1,5 +1,5 @@
 ---
-name: dsh-customize
+name: dsh-customizer
 description: "定制、打包、部署 DSH（DeepSeek Harness）配置：导出本机插件组合、安装别人发来的配置包、从零设计一套（agent harness skill plugin deployment packaging workflow custom profile）。用户说「打包我的配置」「装这个包」「复刻我的 DSH」「定制一个 DSH」时使用。"
 whenToUse: "任务涉及 DSH 配置的跨机器流转（打包 / 部署）或从零定制。只是问某个插件怎么用、或调试单个插件时不要用本 skill。"
 metadata:

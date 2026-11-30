@@ -15,7 +15,7 @@ body:
     attributes:
       label: 版本
       description: 插件版本 + DSH 版本 + 系统
-      placeholder: "dsh-customize 0.1.5 / DSH 0.2.2-rc.5 / Windows 11 x64"
+      placeholder: "dsh-customizer 0.1.5 / DSH 0.2.2-rc.5 / Windows 11 x64"
     validations:
       required: true
 
