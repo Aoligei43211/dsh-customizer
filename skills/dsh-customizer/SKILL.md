@@ -46,7 +46,7 @@ metadata:
 | `references/package-contract.md` | 什么样的包算合法包 |
 | `references/version-policy.md` | 版本不一致怎么处置 |
 | `references/path-convention.md` | 三类路径规则 |
-| `references/elicitation.md` | 轮询式需求收集（打包与设计共用） |
+| `references/elicitation.md` | 轮询式需求收集（打包 / 设计 / 增量共用，含两个"门"问题） |
 | `references/failure-kb.json` | 故障库：症状 → 判定 → 处置 |
 | `scripts/*.mjs` | 预检 / 隔离(可复制现状) / 安装(可只装缺的) / 验收(含原有功能校验) / 回滚 / 版本列表 / 合并配置(可保留原值) / 脱敏扫描 / 打包 |
 | `data/plugins.json` | 已验证插件清单 |
@@ -60,7 +60,7 @@ metadata:
 2. 不覆盖现有 profile，一律新建 `clone-*`。
 3. 每次跳过必须写 `reason`。
 4. 包里的 `procedure.md` 优先于本 skill 的流程；冲突时按包走，并把偏离写进回执。
-5. **需求收集一次问完**：用一次 `ask_user_question` 把问题全问完，选项里写清代价；最后一问固定是「先列清单给你确认再打包」。规则见 `references/elicitation.md`。
+5. **需求收集一次问完**：用一次 `ask_user_question` 把问题全问完，选项里写清代价；最后一问固定是「先列清单给你确认再动手」（打包流程即「再正式打包」，增量流程即「再动你的环境」）。唯一的例外是决定走向的门问题，见 `references/elicitation.md`。
 6. **「只加不改」是独立路径**：用户说「只新增」「别动我现在的」时走 `extend.md`。
    要点是复制现状再往上加（`isolate.mjs --from`）、只装缺的（`install.mjs --add-only`）、
    已有配置默认不覆盖（`merge-config.mjs --keep-existing`）、验收要查原有插件没少（`verify.mjs` 第 5 项）。

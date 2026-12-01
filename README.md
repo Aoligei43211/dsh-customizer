@@ -82,14 +82,18 @@ can read, edit or diff it. Delete that directory yourself if you want it gone.
 - Windows, macOS, Linux — the bundled scripts use Node built-ins only and degrade to printing
   commands when the `dsh` CLI is not on `PATH`
 
+## License
+
+MIT
+
 ---
 
 # 中文版
 
 把一台机器上的 DeepSeek Harness 配置，搬到另一台机器 —— 以 agent skill 的形式分发。
 
-`dsh-customizer` 只装一个技能 `/dsh-customizer`，教会 agent 三条路线：把能用的 DSH 打包成可交付的
-配置包、部署别人发来的包、或者从零设计一套。
+`dsh-customizer` 只装一个技能 `/dsh-customizer`，教会 agent 四条路线：把能用的 DSH 打包成可交付的
+配置包、部署别人发来的包、**给正在用的 DSH 加功能而不动现有的**、或者从零设计一套。
 
 ## 安装
 
@@ -100,18 +104,25 @@ dsh plugin --profile <profile> add dsh-customizer
 重启 DSH。技能会落在 `~/.agents/skills/dsh-customizer`，这个目录 DSH 本来就会扫描。
 用 `/dsh-customizer` 调用，或者直接描述任务让它自己路由。
 
-## 三条路线，一个问题
+## 四条路线，两个问题
 
-技能只问一件事：**你手上有没有一个包？**
+技能先问**你手上有没有一个包？**；有包的话再问**整套部署还是只加新的？**
 
 | 路线 | 什么时候用 | 产出 |
 | --- | --- | --- |
 | [pack](skills/dsh-customizer/pack.md) | 想把本机配置交给别人 | 配置包：清单、锁、步骤、验收、避坑、脱敏记录 |
-| [deploy](skills/dsh-customizer/deploy.md) | 别人给了你一个包 | 可用的 profile，外加一份人话回执 |
+| [deploy](skills/dsh-customizer/deploy.md) | 别人给了你一个包，或给一台空机器配环境 | 可用的 profile，外加一份人话回执 |
+| [extend](skills/dsh-customizer/extend.md) | **已经有一套在用的 DSH，只想加几个功能** | 现有 profile 的一份副本加新增内容，原有的东西都在 |
 | [design](skills/dsh-customizer/design.md) | 从零开始 | 一份选定方案，经过需求挖掘与复述确认 |
 
 `deploy` 是执行内核：预检 → 隔离 → 分批安装 → 验收 → 回执。
-`pack` 和 `design` 复用它，不另写一套安装流程。
+`extend` 复用它的预检与版本策略，但**复制现有 profile 而不是从空开始**、只装缺的、
+默认拒绝覆盖已有配置，并多查一项：原有插件一个都不能少。
+`pack` 和 `design` 复用内核，不另写一套安装流程。
+
+"只加不改"是靠机制保证的，不是靠嘴上承诺：`isolate.mjs --from` 复制 profile 并校验哈希；
+`install.mjs --add-only` 跳过已声明的一切并报告保留了哪些；`merge-config.mjs` 能识别三种 YAML
+写法下的已有配置项并保留原值；`verify.mjs` 拿基线和现状比对，原有插件一旦缺失就报 fail。
 
 ## 配置包格式
 

@@ -163,21 +163,41 @@ if (basedOn) {
   };
 }
 
-const automated = [checks.plugins.state, checks.logs.state];
-const failed = automated.filter(s => s === 'fail');
-const unknown = automated.filter(s => s === 'unavailable');
+/**
+ * 计入自动判定的检查。
+ * `originalPluginsKept` 的 unavailable 是正常状态：非增量流程本来就没有基线，
+ * 不能因此把结论拉成 unknown。但一旦有基线，它的 fail 必须影响退出码——
+ * 只算出来不参与判定，就是"安静地通过"。
+ */
+const tracked = {
+  plugins: checks.plugins.state,
+  logs: checks.logs.state,
+  ...(checks.originalPluginsKept.state === 'unavailable'
+    ? {}
+    : { originalPluginsKept: checks.originalPluginsKept.state }),
+  ...(checks.originalProfileUntouched
+    ? { originalProfileUntouched: checks.originalProfileUntouched.state }
+    : {}),
+};
+
+const failedNames = Object.entries(tracked).filter(([, s]) => s === 'fail').map(([k]) => k);
+const unknownNames = Object.entries(tracked).filter(([, s]) => s === 'unavailable').map(([k]) => k);
 
 out({
   profile,
   profileDir,
   checks,
-  automatedVerdict: failed.length ? 'fail' : unknown.length ? 'unknown' : 'pass',
+  checked: tracked,
+  automatedVerdict: failedNames.length ? 'fail' : unknownNames.length ? 'unknown' : 'pass',
   manualPending: true,
-}, failed.length
-  ? `[verify] 失败：${failed.join(', ')}`
-  : unknown.length
-    ? `[verify] 有项无法验证（${unknown.join(', ')}），不算通过`
+}, failedNames.length
+  ? `[verify] 失败：${failedNames.join(', ')}` +
+    (failedNames.includes('originalPluginsKept')
+      ? '——原有插件缺失，属于"原有功能被改动"，请回到增量流程的 Phase 2 重做，不要继续'
+      : '')
+  : unknownNames.length
+    ? `[verify] 有项无法验证（${unknownNames.join(', ')}），不算通过`
     : '[verify] 自动项通过；界面与功能仍需人工确认');
 
-if (failed.length) process.exit(2);
-if (unknown.length) process.exit(3);
+if (failedNames.length) process.exit(2);
+if (unknownNames.length) process.exit(3);
