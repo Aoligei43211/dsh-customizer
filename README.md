@@ -8,9 +8,17 @@ already using without disturbing what works**, or design a new one from scratch.
 
 ## Install
 
+This package is not published to npm yet, so install it from a source rather than by bare name:
+
 ```bash
-dsh plugin --profile <profile> add dsh-customizer
+# from a local checkout
+dsh plugin --profile <profile> add link:/absolute/path/to/dsh-customizer
+
+# or straight from GitHub (needs git and network)
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer
 ```
+
+Once it is published to npm, `dsh plugin --profile <profile> add dsh-customizer` will work as well.
 
 Restart DSH. The skill lands in `~/.agents/skills/dsh-customizer`, which DSH already scans.
 Invoke it with `/dsh-customizer`, or just describe the task and let it route.
@@ -97,9 +105,17 @@ MIT
 
 ## 安装
 
+这个包还没发布到 npm，所以按来源安装，不要用裸包名：
+
 ```bash
-dsh plugin --profile <profile> add dsh-customizer
+# 从本地目录
+dsh plugin --profile <profile> add link:/绝对路径/dsh-customizer
+
+# 或者直接从 GitHub（需要 git 和网络）
+dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer
 ```
+
+发布到 npm 之后，`dsh plugin --profile <profile> add dsh-customizer` 也可用。
 
 重启 DSH。技能会落在 `~/.agents/skills/dsh-customizer`，这个目录 DSH 本来就会扫描。
 用 `/dsh-customizer` 调用，或者直接描述任务让它自己路由。
