@@ -24,7 +24,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/Aoligei43211/dsh-bilibili-noter",
-            "commit": "f3255c5479d9f434b5179d78e75f09b1540f8705"
+            "commit": "12ec28cb051849694775cc1748e0a65d1cc085cf"
           },
           "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0-0" }
         }
