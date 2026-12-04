@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "title": { "en": "Aoligei's DSH plugins", "zh": "黄瑞旭的 DSH 插件" },
+  "description": {
+    "en": "Two plugins for DeepSeek Harness: Bilibili video to Obsidian note, and a portable DSH config packer.",
+    "zh": "两个 DeepSeek Harness 插件：B 站视频转 Obsidian 笔记；以及把一套 DSH 配置打包带走。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-bilibili-noter",
+      "title": { "en": "Bilibili Noter", "zh": "B站视频笔记" },
+      "description": {
+        "en": "Paste a BV id: download, transcribe locally with faster-whisper, write an Obsidian note that follows the video's own structure.",
+        "zh": "粘贴 BV 号：下载视频、本地 faster-whisper 转写、按视频自身结构写一篇 Obsidian 笔记。"
+      },
+      "icon": "icons/bilibili.svg",
+      "author": "Aoligei43211",
+      "homepage": "https://github.com/Aoligei43211/dsh-bilibili-noter#readme",
+      "repository": { "url": "https://github.com/Aoligei43211/dsh-bilibili-noter" },
+      "versions": [
+        {
+          "version": "2.0.0",
+          "publishTimestamp": 1796349655,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Aoligei43211/dsh-bilibili-noter",
+            "commit": "9c619feabf878a1a84f108aa8be6757a39f80eab"
+          },
+          "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0-0" }
+        }
+      ]
+    },
+    {
+      "name": "dsh-customizer",
+      "title": { "en": "DSH Customizer", "zh": "DSH 配置定制" },
+      "description": {
+        "en": "Installs the /dsh-customizer skill: pack a working DSH into a bundle, deploy someone else's, add to a live setup, or design one from scratch.",
+        "zh": "装一个 /dsh-customizer 技能：打包自己的 DSH、部署别人的包、给在用的 DSH 追加功能、或从零设计一套。"
+      },
+      "author": "Aoligei43211",
+      "homepage": "https://github.com/Aoligei43211/dsh-customizer#readme",
+      "repository": { "url": "https://github.com/Aoligei43211/dsh-customizer" },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1796349655,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Aoligei43211/dsh-customizer",
+            "commit": "f09c0a9841ec5550e735aee93379f7abaa9124c2"
+          },
+          "engines": { "dsh": ">=0.1.5-rc.2 <0.3.0-0" }
+        }
+      ]
+    }
+  ]
+}

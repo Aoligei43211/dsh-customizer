@@ -8,17 +8,20 @@ already using without disturbing what works**, or design a new one from scratch.
 
 ## Install
 
-This package is not published to npm yet, so install it from a source rather than by bare name:
+Three ways in. Pick one:
 
 ```bash
 # from a local checkout
 dsh plugin --profile <profile> add link:/absolute/path/to/dsh-customizer
 
-# or straight from GitHub (needs git and network)
+# straight from GitHub (needs git and network)
 dsh plugin --profile <profile> add github:Aoligei43211/dsh-customizer
+
+# from the plugin index, in the UI: 插件 → 发现 → 添加索引源
+# https://raw.githubusercontent.com/Aoligei43211/dsh-customizer/main/market/index.json
 ```
 
-Once it is published to npm, `dsh plugin --profile <profile> add dsh-customizer` will work as well.
+Not on npm yet; `dsh plugin --profile <profile> add dsh-customizer` becomes valid the day it is.
 
 Restart DSH. The skill lands in `~/.agents/skills/dsh-customizer`, which DSH already scans.
 Invoke it with `/dsh-customizer`, or just describe the task and let it route.
