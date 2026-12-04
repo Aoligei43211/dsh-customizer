@@ -20,11 +20,11 @@
       "versions": [
         {
           "version": "2.0.0",
-          "publishTimestamp": 1796349655,
+          "publishTimestamp": 1796352927,
           "source": {
             "type": "git",
             "url": "https://github.com/Aoligei43211/dsh-bilibili-noter",
-            "commit": "9c619feabf878a1a84f108aa8be6757a39f80eab"
+            "commit": "f3255c5479d9f434b5179d78e75f09b1540f8705"
           },
           "engines": { "dsh": ">=0.2.0-rc.2 <0.3.0-0" }
         }
